@@ -44,9 +44,12 @@ if (!fs.existsSync(uploadsDir)) {
 // Middleware
 app.use(helmet());
 app.use(morgan('combined'));
+// CORS configuration - simple and reliable
 app.use(cors({
-  origin: 'http://localhost:3000',
-  credentials: true
+  origin: true, // Allow all origins in development
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
 }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
@@ -67,6 +70,19 @@ app.get('/health', (req, res) => {
     uptime: process.uptime(),
     message: `Loan Document API is running with ${global.useMongoDb ? 'MongoDB' : 'in-memory storage'}`,
     database: global.useMongoDb ? 'MongoDB' : 'In-Memory'
+  });
+});
+
+// CORS test endpoint
+app.get('/cors-test', (req, res) => {
+  res.json({
+    message: 'CORS is working correctly',
+    origin: req.get('Origin') || 'No origin header',
+    timestamp: Date.now(),
+    headers: {
+      'Access-Control-Allow-Origin': res.get('Access-Control-Allow-Origin'),
+      'Access-Control-Allow-Credentials': res.get('Access-Control-Allow-Credentials')
+    }
   });
 });
 
